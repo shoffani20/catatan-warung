@@ -146,6 +146,14 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--h
 .petunjuk { margin: 10px 0 12px; text-align: center; font-size: 1rem; }
 .grup-kat { font-weight: 800; margin-top: 8px; padding-bottom: 2px; border-bottom: 2px solid currentColor; }
 
+/* Tombol uang cepat */
+.uang-cepat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.uang-cepat button {
+  padding: 14px 6px; font-size: 1.15rem; font-weight: 800; border-radius: 12px; cursor: pointer;
+  border: 2px solid var(--hijau); background: #fff; color: var(--hijau); font-family: inherit;
+}
+.uang-cepat button.aktif { background: var(--hijau); color: #fff; }
+
 /* Kalkulator */
 .kalk-layar {
   background: #1d1d1d; color: #fff; border-radius: 14px; padding: 14px 16px; text-align: right; margin-bottom: 12px;

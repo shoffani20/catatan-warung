@@ -151,8 +151,11 @@ function layarJual() {
             </li>`).join('')}
         </ul>`).join('')}
         <div class="total"><span>TOTAL</span><span class="angka">${rp(total)}</span></div>
-        <label for="dibayar">Uang dari pembeli (untuk hitung kembalian)</label>
+        <label for="dibayar">Uang dari pembeli</label>
         <input id="dibayar" class="uang" inputmode="numeric" placeholder="contoh: 50.000">
+        <div class="uang-cepat">
+          ${[50000, 100000, 150000, 200000].map(n => `<button data-uang="${n}">${n.toLocaleString('id-ID')}</button>`).join('')}
+        </div>
         <div class="kembalian" id="kembalian"></div>
         <button class="tombol" id="simpanLunas">✅ Simpan</button>
         <button class="tombol garis" id="batal" style="border-color:var(--merah);color:var(--merah)">Kosongkan</button>`}
@@ -200,6 +203,11 @@ function layarJual() {
     if (!uang) el.textContent = '';
     else if (uang < total) { el.textContent = `Kurang ${rp(total - uang)}`; el.style.color = 'var(--merah)'; }
     else { el.textContent = `Kembalian: ${rp(uang - total)}`; el.style.color = 'var(--hijau)'; }
+  });
+  layar.querySelectorAll('[data-uang]').forEach(b => b.onclick = () => {
+    dibayar.value = b.dataset.uang;
+    dibayar.dispatchEvent(new Event('input', { bubbles: true }));
+    layar.querySelectorAll('[data-uang]').forEach(x => x.classList.toggle('aktif', x === b));
   });
 
   const lunas = $('#simpanLunas');
