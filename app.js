@@ -5,7 +5,7 @@ const KUNCI = 'catatanWarung.v1';
 
 // Alamat Google Apps Script (Web App) untuk sinkron otomatis ke Google Sheets.
 // Kosong = sinkron mati. Lihat google-apps-script.gs dan README.
-const SYNC_URL = '';
+const SYNC_URL = 'https://script.google.com/macros/s/AKfycbwQC_ePp2gOiBGlG6xApeEv2oEirXs47uutLLUc1vjBjct5tOujXPbEndyVXode71t3/exec';
 
 // ---------- Data ----------
 function rapikanData(d) {
