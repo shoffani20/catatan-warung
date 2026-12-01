@@ -29,11 +29,13 @@ html, body {
   background: var(--latar);
   color: var(--teks);
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 19px;
   line-height: 1.4;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
 }
+
+html { font-size: 19px; } /* diubah lewat Pengaturan > Ukuran tulisan */
+body { font-size: 1rem; }
 
 button { font-family: inherit; transition: var(--transisi); }
 button:active:not(:disabled) { transform: scale(0.96); }
@@ -52,8 +54,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb
 .topbar h1 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
 .judul-wrap { min-width: 0; }
 .pemilik {
-  margin: 2px 0 0; font-size: 0.72rem; font-weight: 600; opacity: 0.9;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin: 2px 0 0; font-size: 0.72rem; font-weight: 600; opacity: 0.9; line-height: 1.25;
 }
 .ikon {
   background: rgba(255, 255, 255, 0.18); border: 0; font-size: 1.35rem;
@@ -240,6 +241,65 @@ input:focus, select:focus, textarea:focus {
   font-weight: 800; font-size: 0.9rem; margin-top: 10px; display: inline-block;
   padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, currentColor 10%, transparent);
 }
+
+/* ---------- Ringkasan hari ini & pita info ---------- */
+.ringkas-hari {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--putih); border-radius: var(--r); padding: 12px 14px; margin-bottom: 12px;
+  box-shadow: var(--bayang-1); font-size: 0.95rem;
+}
+.ringkas-hari { flex-wrap: wrap; row-gap: 2px; }
+.ringkas-hari > * { white-space: nowrap; }
+.ringkas-hari span { color: var(--abu); font-weight: 700; }
+.ringkas-hari .uangnya { color: var(--hijau-tua); font-size: 1.15rem; }
+.pita {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border-radius: var(--r); padding: 10px 10px 10px 14px; margin-bottom: 12px; font-weight: 700; font-size: 0.92rem;
+}
+.pita button {
+  border: 0; border-radius: 12px; padding: 10px 12px; font-weight: 800; font-size: 0.92rem;
+  cursor: pointer; white-space: nowrap; background: #fff; box-shadow: var(--bayang-1);
+}
+.pita-hijau { background: var(--hijau-muda); color: var(--hijau-tua); }
+.pita-hijau button { color: var(--merah); }
+.pita-kuning { background: #fef3c7; color: #92400e; }
+.pita-kuning button { color: #92400e; }
+
+/* ---------- Menu habis ---------- */
+.barang.habis { opacity: 0.55; filter: grayscale(1); box-shadow: none; background: #f1f5f9; }
+.cap-habis {
+  position: absolute; top: 8px; right: 8px; background: var(--merah); color: #fff;
+  font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.05em;
+}
+.cap-habis.kecil { position: static; vertical-align: middle; }
+.centang { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; }
+.centang input { width: 24px; height: 24px; accent-color: var(--merah); }
+
+/* ---------- Tombol tambahan ---------- */
+.tombol.biru { background: linear-gradient(135deg, #3b82f6 0%, var(--biru) 100%); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3); }
+.tombol.wa { background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); box-shadow: 0 6px 16px rgba(18, 140, 126, 0.3); }
+.segmen-3 { grid-template-columns: repeat(3, 1fr); }
+
+/* ---------- QRIS ---------- */
+.qris-wadah { text-align: center; }
+.qris-label { margin: 0; color: var(--abu); font-weight: 700; }
+.qris-total { margin: 2px 0 10px; font-size: 2.2rem; font-weight: 800; color: var(--biru); }
+.qris-gambar {
+  width: 100%; max-width: 360px; max-height: 48vh; object-fit: contain;
+  border-radius: var(--r); box-shadow: var(--bayang-2); background: #fff;
+}
+
+/* ---------- Grafik ---------- */
+.grafik { display: flex; align-items: stretch; gap: 3px; height: 170px; padding-top: 4px; }
+.kolom-grafik { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: pointer; }
+.batang {
+  width: 100%; max-width: 38px; border-radius: 8px 8px 3px 3px;
+  background: color-mix(in srgb, var(--hijau) 35%, #fff); transition: height 0.3s ease;
+}
+.kolom-grafik.sorot .batang { background: linear-gradient(180deg, var(--hijau) 0%, var(--hijau-tua) 100%); }
+.nilai-grafik { font-size: 0.68rem; font-weight: 800; color: var(--abu); margin-bottom: 3px; white-space: nowrap; }
+.label-grafik { font-size: 0.7rem; color: var(--abu); font-weight: 700; margin-top: 4px; text-align: center; line-height: 1.15; min-height: 1.2em; }
+.kolom-grafik.sorot .label-grafik, .kolom-grafik.sorot .nilai-grafik { color: var(--hijau-tua); }
 
 /* ---------- Harga per kategori ---------- */
 .barang small[style*="--warna"] {
