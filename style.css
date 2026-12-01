@@ -236,6 +236,18 @@ input:focus, select:focus, textarea:focus {
   padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, currentColor 10%, transparent);
 }
 
+/* ---------- Harga per kategori ---------- */
+.barang small[style*="--warna"] {
+  background: color-mix(in srgb, var(--warna) 12%, #fff); color: var(--warna);
+}
+.harga-kat label { font-size: 0.9rem; }
+.catatan-kecil { margin: 6px 0 0; color: var(--abu); font-size: 0.85rem; }
+.harga-mini { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.harga-mini span {
+  font-size: 0.8rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--warna) 10%, #fff); color: var(--warna);
+}
+
 /* ---------- Tombol uang cepat ---------- */
 .uang-cepat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .uang-cepat button {

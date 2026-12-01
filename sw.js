@@ -1,6 +1,6 @@
 // Service worker: menyimpan file aplikasi supaya tetap bisa dibuka tanpa internet.
 // Naikkan nomor VERSI setiap kali file aplikasi diubah, agar HP mengambil versi baru.
-const VERSI = 'warung-v6';
+const VERSI = 'warung-v7';
 const FILE = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

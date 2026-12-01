@@ -108,11 +108,32 @@ function tambahKeKeranjang(nama, harga) {
 }
 const totalKeranjang = () => keranjang.reduce((s, i) => s + i.harga * i.qty, 0);
 
+// Harga menu sesuai kategori. Barang lama (satu harga) dipakai untuk semua kategori.
+const hargaBarang = (b, kat) => (b.hargaKat && b.hargaKat[kat]) || b.harga;
+
+// Baca 3 isian harga; yang kosong disamakan dengan harga terisi di atasnya.
+function bacaHargaKat(root, awalan) {
+  const isi = {};
+  KATEGORI.forEach(k => { isi[k.id] = angka(root.querySelector(`#${awalan}-${k.id}`).value); });
+  let terakhir = KATEGORI.map(k => isi[k.id]).find(n => n > 0) || 0;
+  if (!terakhir) return null;
+  KATEGORI.forEach(k => { if (isi[k.id]) terakhir = isi[k.id]; else isi[k.id] = terakhir; });
+  return isi;
+}
+const isianHargaKat = (awalan, b) => `
+  <div class="harga-kat">
+    ${KATEGORI.map(k => `
+      <label for="${awalan}-${k.id}" style="color:${k.warna}">${k.ikon} ${k.nama}</label>
+      <input id="${awalan}-${k.id}" class="uang" inputmode="numeric" placeholder="contoh: 12.000"
+        value="${b ? hargaBarang(b, k.id).toLocaleString('id-ID') : ''}">`).join('')}
+  </div>
+  <p class="catatan-kecil">Kosongkan kalau harganya sama dengan yang di atas.</p>`;
+
 function layarJual() {
   const barang = data.barang
     .filter(b => !cari || b.nama.toLowerCase().includes(cari.toLowerCase()))
     .sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
-  const qtyDi = id => { const b = data.barang.find(x => x.id === id); const i = b && keranjang.find(k => k.kunci === kategoriAktif + '|' + namaKunci(b.nama) + '|' + b.harga); return i ? i.qty : 0; };
+  const qtyDi = id => { const b = data.barang.find(x => x.id === id); const i = b && keranjang.find(k => k.kunci === kategoriAktif + '|' + namaKunci(b.nama) + '|' + hargaBarang(b, kategoriAktif)); return i ? i.qty : 0; };
   const total = totalKeranjang();
   const kat = infoKategori(kategoriAktif);
   const grupKeranjang = KATEGORI.map(k => ({ k, isi: keranjang.map((i, idx) => ({ i, idx })).filter(x => x.i.kategori === k.id) })).filter(g => g.isi.length);
@@ -132,7 +153,7 @@ function layarJual() {
       <div class="grid-barang">
         ${barang.map(b => {
           const q = qtyDi(b.id);
-          return `<button class="barang" data-id="${b.id}">${q ? `<span class="jumlah">${q}</span>` : ''}<b>${esc(b.nama)}</b><small>${rp(b.harga)}</small></button>`;
+          return `<button class="barang" data-id="${b.id}">${q ? `<span class="jumlah">${q}</span>` : ''}<b>${esc(b.nama)}</b><small style="--warna:${kat.warna}">${rp(hargaBarang(b, kategoriAktif))}</small></button>`;
         }).join('') || '<p class="kosong">Barang tidak ditemukan.</p>'}
       </div>`}
 
@@ -171,7 +192,7 @@ function layarJual() {
 
   layar.querySelectorAll('.barang').forEach(el => el.onclick = () => {
     const b = data.barang.find(x => x.id === el.dataset.id);
-    tambahKeKeranjang(b.nama, b.harga);
+    tambahKeKeranjang(b.nama, hargaBarang(b, kategoriAktif));
     layarJual();
   });
   layar.querySelectorAll('[data-tambah]').forEach(el => el.onclick = () => { keranjang[el.dataset.tambah].qty++; layarJual(); });
@@ -522,17 +543,18 @@ function layarPengaturan() {
   const hariSejakBackup = data.backupTerakhir ? Math.floor((Date.now() - data.backupTerakhir) / 86400000) : null;
   layar.innerHTML = `
     <div class="kartu">
-      <h2>Tambah barang</h2>
-      <label for="bNama">Nama barang</label>
-      <input id="bNama" placeholder="contoh: Indomie Goreng">
-      <label for="bHarga">Harga jual</label>
-      <input id="bHarga" class="uang" inputmode="numeric" placeholder="contoh: 3.500">
+      <h2>Tambah menu</h2>
+      <label for="bNama">Nama menu</label>
+      <input id="bNama" placeholder="contoh: Ayam Goreng">
+      ${isianHargaKat('bHarga')}
       <button class="tombol" id="bTambah">➕ Tambah</button>
     </div>
     <div class="kartu">
-      <h2>Daftar barang (${barang.length}) — ketuk untuk ubah harga</h2>
+      <h2>Daftar menu (${barang.length}) — ketuk untuk ubah harga</h2>
       ${barang.length ? `<ul class="daftar">${barang.map(b => `
-        <li data-edit="${b.id}" style="cursor:pointer"><div class="info"><b>${esc(b.nama)}</b></div><span class="nominal">${rp(b.harga)}</span></li>`).join('')}</ul>`
+        <li data-edit="${b.id}" style="cursor:pointer"><div class="info"><b>${esc(b.nama)}</b>
+          <div class="harga-mini">${KATEGORI.map(k => `<span style="--warna:${k.warna}">${k.ikon} ${rp(hargaBarang(b, k.id))}</span>`).join('')}</div>
+        </div></li>`).join('')}</ul>`
         : '<p class="kosong">Belum ada barang.</p>'}
     </div>
     <div class="kartu">
@@ -555,10 +577,10 @@ function layarPengaturan() {
 
   $('#bTambah').onclick = () => {
     const nama = $('#bNama').value.trim();
-    const harga = angka($('#bHarga').value);
-    if (!nama || !harga) return toast('Isi nama dan harganya');
-    if (data.barang.some(b => namaKunci(b.nama) === namaKunci(nama))) return toast('Barang itu sudah ada di daftar');
-    data.barang.push({ id: idBaru(), nama, harga });
+    const hargaKat = bacaHargaKat(layar, 'bHarga');
+    if (!nama || !hargaKat) return toast('Isi nama dan harganya');
+    if (data.barang.some(b => namaKunci(b.nama) === namaKunci(nama))) return toast('Menu itu sudah ada di daftar');
+    data.barang.push({ id: idBaru(), nama, harga: hargaKat[KATEGORI[0].id], hargaKat });
     simpan(); toast(`${nama} ditambahkan`); layarPengaturan();
     $('#bNama').focus();
   };
@@ -566,15 +588,16 @@ function layarPengaturan() {
   layar.querySelectorAll('[data-edit]').forEach(el => el.onclick = () => {
     const b = data.barang.find(x => x.id === el.dataset.edit);
     bukaModal(`
-      <h3>Ubah barang</h3>
+      <h3>Ubah menu</h3>
       <label for="eNama">Nama</label><input id="eNama" value="${esc(b.nama)}">
-      <label for="eHarga">Harga jual</label><input id="eHarga" class="uang" inputmode="numeric" value="${b.harga.toLocaleString('id-ID')}">
+      ${isianHargaKat('eHarga', b)}
       <button class="tombol" id="eSimpan">Simpan</button>
-      <button class="tombol merah" id="eHapus">Hapus barang ini</button>`, m => {
+      <button class="tombol merah" id="eHapus">Hapus menu ini</button>`, m => {
       m.querySelector('#eSimpan').onclick = () => {
-        const nama = m.querySelector('#eNama').value.trim(); const harga = angka(m.querySelector('#eHarga').value);
-        if (!nama || !harga) return toast('Isi nama dan harganya');
-        b.nama = nama; b.harga = harga; simpan(); tutupModal(); toast('Tersimpan'); layarPengaturan();
+        const nama = m.querySelector('#eNama').value.trim(); const hargaKat = bacaHargaKat(m, 'eHarga');
+        if (!nama || !hargaKat) return toast('Isi nama dan harganya');
+        b.nama = nama; b.hargaKat = hargaKat; b.harga = hargaKat[KATEGORI[0].id];
+        simpan(); tutupModal(); toast('Tersimpan'); layarPengaturan();
       };
       m.querySelector('#eHapus').onclick = () => {
         if (!confirm(`Hapus ${b.nama} dari daftar? (Catatan penjualan lama tetap ada)`)) return;
