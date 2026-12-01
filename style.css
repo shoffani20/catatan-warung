@@ -1,0 +1,153 @@
+* { box-sizing: border-box; }
+
+:root {
+  --hijau: #1f7a4d;
+  --hijau-muda: #e3f3ea;
+  --merah: #c0392b;
+  --merah-muda: #fbe9e7;
+  --oranye: #d9822b;
+  --teks: #1d1d1d;
+  --abu: #6b6b6b;
+  --garis: #dedede;
+  --latar: #f6f6f3;
+}
+
+html, body {
+  margin: 0;
+  background: var(--latar);
+  color: var(--teks);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 19px;
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.topbar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--hijau); color: #fff;
+}
+.topbar h1 { margin: 0; font-size: 1.35rem; }
+.ikon {
+  background: none; border: 0; font-size: 1.6rem; padding: 4px 8px; cursor: pointer;
+}
+
+main { padding: 14px 14px 110px; max-width: 640px; margin: 0 auto; }
+
+nav.bawah {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 5;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  background: #fff; border-top: 1px solid var(--garis);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+nav.bawah button {
+  background: none; border: 0; padding: 8px 0 10px;
+  font-size: 0.85rem; color: var(--abu); font-weight: 600;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+}
+nav.bawah button span { font-size: 1.5rem; }
+nav.bawah button.aktif { color: var(--hijau); background: var(--hijau-muda); }
+
+.kartu {
+  background: #fff; border: 1px solid var(--garis); border-radius: 14px;
+  padding: 14px; margin-bottom: 14px;
+}
+.kartu h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--abu); font-weight: 600; }
+
+label { display: block; font-weight: 600; margin: 10px 0 4px; }
+input, select, textarea {
+  width: 100%; font-size: 1.1rem; padding: 12px;
+  border: 2px solid var(--garis); border-radius: 10px; background: #fff; color: var(--teks);
+  font-family: inherit;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--hijau); }
+
+.tombol {
+  display: block; width: 100%; border: 0; border-radius: 12px;
+  padding: 16px; font-size: 1.15rem; font-weight: 700; cursor: pointer;
+  background: var(--hijau); color: #fff; margin-top: 10px;
+}
+.tombol.merah { background: var(--merah); }
+.tombol.oranye { background: var(--oranye); }
+.tombol.garis { background: #fff; color: var(--hijau); border: 2px solid var(--hijau); }
+.tombol.kecil { padding: 10px 12px; font-size: 1rem; width: auto; display: inline-block; margin: 0; }
+.tombol:disabled { opacity: 0.4; }
+.baris-tombol { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.grid-barang {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px;
+}
+.barang {
+  background: #fff; border: 2px solid var(--garis); border-radius: 12px;
+  padding: 12px 10px; text-align: left; font-size: 1rem; cursor: pointer; position: relative;
+  font-family: inherit; color: var(--teks);
+}
+.barang b { display: block; font-size: 1.05rem; }
+.barang small { color: var(--hijau); font-weight: 700; font-size: 0.95rem; }
+.barang:active { background: var(--hijau-muda); border-color: var(--hijau); }
+.barang .jumlah {
+  position: absolute; top: -8px; right: -8px;
+  background: var(--merah); color: #fff; border-radius: 999px;
+  min-width: 28px; height: 28px; display: grid; place-items: center; font-weight: 700; font-size: 0.9rem;
+}
+
+.daftar { list-style: none; margin: 0; padding: 0; }
+.daftar li {
+  display: flex; align-items: center; gap: 10px; justify-content: space-between;
+  padding: 12px 0; border-bottom: 1px solid var(--garis);
+}
+.daftar li:last-child { border-bottom: 0; }
+.daftar .info { flex: 1; min-width: 0; }
+.daftar .info small { display: block; color: var(--abu); font-size: 0.85rem; }
+.daftar .nominal { font-weight: 700; white-space: nowrap; }
+.nominal.plus { color: var(--hijau); }
+.nominal.minus { color: var(--merah); }
+
+.qty { display: flex; align-items: center; gap: 6px; }
+.qty button {
+  width: 40px; height: 40px; border-radius: 10px; border: 2px solid var(--garis);
+  background: #fff; font-size: 1.3rem; font-weight: 700; cursor: pointer;
+}
+.qty span { min-width: 26px; text-align: center; font-weight: 700; }
+
+.total {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 1.2rem; font-weight: 700; padding-top: 10px;
+}
+.total .angka { font-size: 1.7rem; color: var(--hijau); }
+.kembalian { font-size: 1.15rem; margin-top: 8px; font-weight: 700; }
+
+.ringkas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.ringkas .kotak { background: #fff; border: 1px solid var(--garis); border-radius: 14px; padding: 12px; }
+.ringkas .kotak small { color: var(--abu); display: block; font-weight: 600; }
+.ringkas .kotak b { font-size: 1.25rem; }
+.ringkas .kotak.besar { grid-column: span 2; background: var(--hijau-muda); border-color: var(--hijau); }
+.ringkas .kotak.besar b { font-size: 1.7rem; }
+.ringkas .kotak.rugi { background: var(--merah-muda); border-color: var(--merah); }
+
+.segmen { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.segmen button {
+  padding: 12px; font-size: 1rem; font-weight: 700; border-radius: 10px; cursor: pointer;
+  border: 2px solid var(--hijau); background: #fff; color: var(--hijau);
+}
+.segmen button.aktif { background: var(--hijau); color: #fff; }
+
+.kosong { text-align: center; color: var(--abu); padding: 20px 0; }
+.hapus { background: none; border: 0; font-size: 1.3rem; cursor: pointer; padding: 6px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%);
+  background: #222; color: #fff; padding: 12px 20px; border-radius: 999px;
+  font-weight: 600; z-index: 20; max-width: 90%; text-align: center;
+}
+
+.modal-latar {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 30;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.modal {
+  background: #fff; width: 100%; max-width: 640px; border-radius: 18px 18px 0 0;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); max-height: 90vh; overflow: auto;
+}
+.modal h3 { margin: 0 0 6px; font-size: 1.25rem; }
