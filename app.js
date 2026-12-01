@@ -136,7 +136,7 @@ function layarJual() {
         }).join('') || '<p class="kosong">Barang tidak ditemukan.</p>'}
       </div>`}
 
-    <button class="tombol garis" id="nominalBebas">✏️ Nominal bebas / barang lain</button>
+    <button class="tombol garis tombol-kecil" id="nominalBebas">✏️ Nominal bebas / barang lain</button>
 
     <div class="kartu" style="margin-top:14px">
       <h2>Belanjaan pembeli</h2>
