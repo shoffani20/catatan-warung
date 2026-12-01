@@ -537,98 +537,6 @@ function pasangHapus(segarkan) {
   });
 }
 
-// ================= IMPOR SPREADSHEET =================
-// Baris spreadsheet -> [{nama, hargaKat}]. Baris judul dicari dari kolom A yang memuat "nama".
-function barisKeMenu(baris) {
-  const mulai = baris.findIndex(r => /nama/i.test(String(r[0] || '')));
-  const hasil = new Map();
-  baris.slice(mulai + 1).forEach(r => {
-    const nama = String(r[0] ?? '').trim();
-    if (!nama) return;
-    const harga = KATEGORI.map((k, i) => {
-      const v = r[i + 1];
-      return typeof v === 'number' ? Math.round(v) : angka(v);
-    });
-    let terakhir = harga.find(n => n > 0);
-    if (!terakhir) return;
-    const hargaKat = {};
-    KATEGORI.forEach((k, i) => { if (harga[i]) terakhir = harga[i]; hargaKat[k.id] = terakhir; });
-    hasil.set(namaKunci(nama), { nama, hargaKat }); // nama dobel: baris terakhir yang dipakai
-  });
-  return [...hasil.values()];
-}
-
-function bacaCsv(teks) {
-  const pemisah = (teks.split('\n')[0].match(/;/g) || []).length > (teks.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
-  const baris = []; let r = [], sel = '', kutip = false;
-  for (let i = 0; i < teks.length; i++) {
-    const c = teks[i];
-    if (kutip) { if (c === '"' && teks[i + 1] === '"') { sel += '"'; i++; } else if (c === '"') kutip = false; else sel += c; }
-    else if (c === '"') kutip = true;
-    else if (c === pemisah) { r.push(sel); sel = ''; }
-    else if (c === '\n' || c === '\r') { if (c === '\r' && teks[i + 1] === '\n') i++; r.push(sel); baris.push(r); r = []; sel = ''; }
-    else sel += c;
-  }
-  if (sel || r.length) { r.push(sel); baris.push(r); }
-  return baris;
-}
-
-// Pembaca .xlsx kecil tanpa pustaka luar: buka zip, ambil sheet pertama.
-async function bacaXlsx(buf) {
-  const dv = new DataView(buf), u8 = new Uint8Array(buf);
-  let eocd = -1;
-  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-  if (eocd < 0) throw new Error('bukan zip');
-  const jumlah = dv.getUint16(eocd + 10, true);
-  let p = dv.getUint32(eocd + 16, true);
-  const isi = {};
-  const dek = new TextDecoder();
-  for (let n = 0; n < jumlah; n++) {
-    const metode = dv.getUint16(p + 10, true), ukuran = dv.getUint32(p + 20, true);
-    const pjNama = dv.getUint16(p + 28, true), pjExtra = dv.getUint16(p + 30, true), pjKom = dv.getUint16(p + 32, true);
-    const lokal = dv.getUint32(p + 42, true);
-    const nama = dek.decode(u8.subarray(p + 46, p + 46 + pjNama));
-    isi[nama] = { metode, ukuran, lokal };
-    p += 46 + pjNama + pjExtra + pjKom;
-  }
-  async function baca(nama) {
-    const e = isi[nama]; if (!e) return null;
-    const awal = e.lokal + 30 + dv.getUint16(e.lokal + 26, true) + dv.getUint16(e.lokal + 28, true);
-    const data = u8.subarray(awal, awal + e.ukuran);
-    if (e.metode === 0) return dek.decode(data);
-    const s = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-    return await new Response(s).text();
-  }
-  const xml = s => new DOMParser().parseFromString(s, 'application/xml');
-  // Cari file sheet pertama lewat workbook.xml + relasinya
-  let jalurSheet = 'xl/worksheets/sheet1.xml';
-  const wb = await baca('xl/workbook.xml'), rels = await baca('xl/_rels/workbook.xml.rels');
-  if (wb && rels) {
-    const sheet = xml(wb).getElementsByTagName('sheet')[0];
-    const rid = sheet && (sheet.getAttribute('r:id') || sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
-    const rel = [...xml(rels).getElementsByTagName('Relationship')].find(r => r.getAttribute('Id') === rid);
-    if (rel) { const t = rel.getAttribute('Target'); jalurSheet = t.startsWith('/') ? t.slice(1) : 'xl/' + t; }
-  }
-  const ss = await baca('xl/sharedStrings.xml');
-  const teksBersama = ss ? [...xml(ss).getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join('')) : [];
-  const sh = await baca(jalurSheet);
-  if (!sh) throw new Error('sheet tidak ada');
-  const kolom = ref => ref.replace(/\d+/g, '').split('').reduce((s, c) => s * 26 + c.charCodeAt(0) - 64, 0) - 1;
-  return [...xml(sh).getElementsByTagName('row')].map(row => {
-    const r = [];
-    [...row.getElementsByTagName('c')].forEach(c => {
-      const t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0];
-      let nilai = '';
-      if (t === 's') nilai = teksBersama[+v?.textContent] ?? '';
-      else if (t === 'inlineStr') nilai = [...c.getElementsByTagName('t')].map(x => x.textContent).join('');
-      else if (t === 'str' || t === 'b') nilai = v?.textContent ?? '';
-      else if (v) nilai = parseFloat(v.textContent);
-      r[kolom(c.getAttribute('r'))] = nilai;
-    });
-    return r;
-  });
-}
-
 // ================= PENGATURAN =================
 function layarPengaturan() {
   const barang = [...data.barang].sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
@@ -640,13 +548,6 @@ function layarPengaturan() {
       <input id="bNama" placeholder="contoh: Ayam Goreng">
       ${isianHargaKat('bHarga')}
       <button class="tombol" id="bTambah">➕ Tambah</button>
-    </div>
-    <div class="kartu">
-      <h2>Isi menu lewat spreadsheet</h2>
-      <p style="margin:0">Isi banyak menu sekaligus di Excel / Google Sheets, lalu impor ke sini.</p>
-      <a class="tombol garis" href="template-menu.xlsx" download style="text-align:center;text-decoration:none">📄 Unduh contoh spreadsheet</a>
-      <button class="tombol" id="impMenu">📥 Impor menu dari spreadsheet</button>
-      <input type="file" id="impFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
     </div>
     <div class="kartu">
       <h2>Daftar menu (${barang.length}) — ketuk untuk ubah harga</h2>
@@ -673,27 +574,6 @@ function layarPengaturan() {
     <button class="tombol garis" id="kembali">← Kembali ke Jual</button>`;
 
   $('#keUtang').onclick = () => gantiTab('utang');
-
-  $('#impMenu').onclick = () => $('#impFile').click();
-  $('#impFile').onchange = async e => {
-    const f = e.target.files[0]; e.target.value = '';
-    if (!f) return;
-    let baris;
-    try { baris = /\.csv$/i.test(f.name) ? bacaCsv(await f.text()) : await bacaXlsx(await f.arrayBuffer()); }
-    catch (err) { return toast('File tidak bisa dibaca. Pakai file .xlsx atau .csv'); }
-    const menu = barisKeMenu(baris);
-    if (!menu.length) return toast('Tidak ada menu yang bisa dibaca di file itu');
-    const ada = new Map(data.barang.map(b => [namaKunci(b.nama), b]));
-    const baru = menu.filter(m => !ada.has(namaKunci(m.nama))).length;
-    const ubah = menu.length - baru;
-    if (!confirm(`Ditemukan ${menu.length} menu:\n• ${baru} menu baru ditambahkan\n• ${ubah} menu lama diperbarui harganya\n\nLanjutkan?`)) return;
-    menu.forEach(m => {
-      const b = ada.get(namaKunci(m.nama));
-      if (b) { b.nama = m.nama; b.hargaKat = m.hargaKat; b.harga = m.hargaKat[KATEGORI[0].id]; }
-      else data.barang.push({ id: idBaru(), nama: m.nama, harga: m.hargaKat[KATEGORI[0].id], hargaKat: m.hargaKat });
-    });
-    simpan(); toast(`${menu.length} menu berhasil diimpor`); layarPengaturan();
-  };
 
   $('#bTambah').onclick = () => {
     const nama = $('#bNama').value.trim();
