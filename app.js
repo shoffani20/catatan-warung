@@ -408,12 +408,8 @@ function tekanKalk(t) {
   }
 }
 
-// Hasil akhir, termasuk hitungan yang belum ditekan "="
-const hasilKalk = () => kalk.op && !kalk.baru ? hitung(kalk.nilai, kalk.op, parseFloat(kalk.tampil) || 0) : parseFloat(kalk.tampil);
-
 function layarKalkulator() {
   const n = parseFloat(kalk.tampil);
-  const hasil = hasilKalk();
   const TOMBOL = ['C', '⌫', '/', '*', '7', '8', '9', '-', '4', '5', '6', '+', '1', '2', '3', '=', '0', '000'];
   layar.innerHTML = `
     <div class="kalk-layar">
@@ -422,22 +418,8 @@ function layarKalkulator() {
     </div>
     <div class="kalk">
       ${TOMBOL.map(t => `<button data-k="${t}" class="${t === '=' ? 'sama' : /[+\-*/]/.test(t) ? 'op' : t === 'C' || t === '⌫' ? 'hapus-k' : ''}">${SIMBOL[t] || t}</button>`).join('')}
-    </div>
-    <button class="tombol" id="keJual">🛒 Masukkan ${Number.isFinite(hasil) && hasil > 0 ? rp(hasil) : ''} ke Jual</button>`;
+    </div>`;
   layar.querySelectorAll('[data-k]').forEach(el => el.onclick = () => { tekanKalk(el.dataset.k); layarKalkulator(); });
-  $('#keJual').onclick = () => {
-    const nilai = Math.round(hasilKalk());
-    if (!(nilai > 0)) return toast('Hasil hitungan masih kosong');
-    bukaModal(`<h3>Masukkan ${rp(nilai)} ke kategori:</h3>
-      <div class="kategori" style="margin-top:10px">${KATEGORI.map(k => `<button data-pilih="${k.id}" style="--warna:${k.warna}"><span>${k.ikon}</span>${k.nama}</button>`).join('')}</div>`, m => {
-      m.querySelectorAll('[data-pilih]').forEach(b => b.onclick = () => {
-        kategoriAktif = b.dataset.pilih;
-        tambahKeKeranjang('Lain-lain', nilai);
-        Object.assign(kalk, { tampil: '0', nilai: null, op: null, baru: true });
-        gantiTab('jual'); toast(`${rp(nilai)} masuk ke belanjaan`);
-      });
-    });
-  };
 }
 
 // ================= REKAP =================

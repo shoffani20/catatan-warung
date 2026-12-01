@@ -5,7 +5,7 @@ Aplikasi pencatatan penjualan warung untuk HP Android. Bentuknya aplikasi web (P
 ## Fitur
 - **Jual** — pilih kategori (🍽️ Makan di Tempat, 🥡 Bungkus Tanpa Nasi, 🍱 Bungkus Pakai Nasi), ketuk barang, hitung kembalian otomatis. Satu pembeli boleh campur beberapa kategori.
 - **Belanja** — catat uang keluar (kulakan, listrik, gas, dll).
-- **Hitung** — kalkulator tombol besar; hasilnya bisa langsung dimasukkan ke belanjaan.
+- **Hitung** — kalkulator tombol besar.
 - **Rekap** — total penjualan, pengeluaran, dan selisihnya per hari atau per bulan, rincian per kategori, plus barang paling laku.
 - **⚙️ Pengaturan** — daftar barang dan harga, cadangan data, dan catatan utang pelanggan.
 
