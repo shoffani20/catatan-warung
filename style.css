@@ -133,6 +133,36 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--h
 }
 .segmen button.aktif { background: var(--hijau); color: #fff; }
 
+/* Kategori pesanan */
+.kategori { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.kategori button {
+  border: 3px solid var(--warna); background: #fff; color: var(--warna);
+  border-radius: 14px; padding: 12px 6px; min-height: 104px; cursor: pointer;
+  font-size: 0.95rem; font-weight: 800; line-height: 1.2; font-family: inherit;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+}
+.kategori button span { font-size: 2rem; }
+.kategori button.aktif { background: var(--warna); color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+.petunjuk { margin: 10px 0 12px; text-align: center; font-size: 1rem; }
+.grup-kat { font-weight: 800; margin-top: 8px; padding-bottom: 2px; border-bottom: 2px solid currentColor; }
+
+/* Kalkulator */
+.kalk-layar {
+  background: #1d1d1d; color: #fff; border-radius: 14px; padding: 14px 16px; text-align: right; margin-bottom: 12px;
+}
+.kalk-layar small { display: block; color: #aaa; font-size: 1.1rem; min-height: 1.4em; }
+.kalk-layar div { font-size: 2.6rem; font-weight: 700; overflow-x: auto; white-space: nowrap; }
+.kalk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.kalk button {
+  height: 68px; border-radius: 14px; border: 1px solid var(--garis); background: #fff;
+  font-size: 1.8rem; font-weight: 700; cursor: pointer; color: var(--teks); font-family: inherit;
+}
+.kalk button:active { filter: brightness(0.9); }
+.kalk button.op { background: #e8eef8; color: #2463a8; }
+.kalk button.hapus-k { background: var(--merah-muda); color: var(--merah); }
+.kalk button.sama { background: var(--hijau); color: #fff; grid-row: span 2; height: auto; }
+.kalk button[data-k="0"] { grid-column: span 2; }
+
 .kosong { text-align: center; color: var(--abu); padding: 20px 0; }
 .hapus { background: none; border: 0; font-size: 1.3rem; cursor: pointer; padding: 6px; }
 

@@ -71,7 +71,7 @@ function tutupModal() { document.querySelectorAll('.modal-latar').forEach(m => m
 
 // ---------- Navigasi ----------
 let tab = 'jual';
-const JUDUL = { jual: 'Jual', belanja: 'Belanja / Pengeluaran', utang: 'Catatan Utang', rekap: 'Rekap', pengaturan: 'Pengaturan' };
+const JUDUL = { jual: 'Jual', belanja: 'Belanja / Pengeluaran', kalkulator: 'Kalkulator', utang: 'Catatan Utang', rekap: 'Rekap', pengaturan: 'Pengaturan' };
 
 function gantiTab(t) {
   tab = t;
@@ -85,18 +85,26 @@ document.querySelectorAll('nav.bawah button').forEach(b => b.addEventListener('c
 $('#btnPengaturan').addEventListener('click', () => gantiTab('pengaturan'));
 
 function tampilkan() {
-  ({ jual: layarJual, belanja: layarBelanja, utang: layarUtang, rekap: layarRekap, pengaturan: layarPengaturan })[tab]();
+  ({ jual: layarJual, belanja: layarBelanja, kalkulator: layarKalkulator, utang: layarUtang, rekap: layarRekap, pengaturan: layarPengaturan })[tab]();
 }
 
 // ================= JUAL =================
 let keranjang = []; // {kunci, nama, harga, qty}
 let cari = '';
 
+const KATEGORI = [
+  { id: 'tempat', nama: 'Makan di Tempat', ikon: '🍽️', warna: '#1f7a4d' },
+  { id: 'tanpa', nama: 'Bungkus Tanpa Nasi', ikon: '🥡', warna: '#2463a8' },
+  { id: 'nasi', nama: 'Bungkus Pakai Nasi', ikon: '🍱', warna: '#b5591b' },
+];
+const infoKategori = id => KATEGORI.find(k => k.id === id) || { id: 'lain', nama: 'Lainnya', ikon: '📦', warna: '#6b6b6b' };
+let kategoriAktif = 'tempat';
+
 function tambahKeKeranjang(nama, harga) {
-  const k = namaKunci(nama) + '|' + harga;
+  const k = kategoriAktif + '|' + namaKunci(nama) + '|' + harga;
   const ada = keranjang.find(i => i.kunci === k);
   if (ada) ada.qty++;
-  else keranjang.push({ kunci: k, nama, harga, qty: 1 });
+  else keranjang.push({ kunci: k, nama, harga, qty: 1, kategori: kategoriAktif });
 }
 const totalKeranjang = () => keranjang.reduce((s, i) => s + i.harga * i.qty, 0);
 
@@ -104,10 +112,16 @@ function layarJual() {
   const barang = data.barang
     .filter(b => !cari || b.nama.toLowerCase().includes(cari.toLowerCase()))
     .sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
-  const qtyDi = id => { const b = data.barang.find(x => x.id === id); const i = b && keranjang.find(k => k.kunci === namaKunci(b.nama) + '|' + b.harga); return i ? i.qty : 0; };
+  const qtyDi = id => { const b = data.barang.find(x => x.id === id); const i = b && keranjang.find(k => k.kunci === kategoriAktif + '|' + namaKunci(b.nama) + '|' + b.harga); return i ? i.qty : 0; };
   const total = totalKeranjang();
+  const kat = infoKategori(kategoriAktif);
+  const grupKeranjang = KATEGORI.map(k => ({ k, isi: keranjang.map((i, idx) => ({ i, idx })).filter(x => x.i.kategori === k.id) })).filter(g => g.isi.length);
 
   layar.innerHTML = `
+    <div class="kategori">
+      ${KATEGORI.map(k => `<button data-kat="${k.id}" class="${k.id === kategoriAktif ? 'aktif' : ''}" style="--warna:${k.warna}"><span>${k.ikon}</span>${k.nama}</button>`).join('')}
+    </div>
+    <p class="petunjuk" style="color:${kat.warna}">Sekarang mencatat: <b>${kat.ikon} ${kat.nama}</b></p>
     ${data.barang.length === 0 ? `
       <div class="kartu">
         <b>Belum ada daftar barang.</b>
@@ -127,23 +141,24 @@ function layarJual() {
     <div class="kartu" style="margin-top:14px">
       <h2>Belanjaan pembeli</h2>
       ${keranjang.length === 0 ? '<p class="kosong">Ketuk barang di atas untuk menambahkan.</p>' : `
+        ${grupKeranjang.map(g => `
+        <div class="grup-kat" style="color:${g.k.warna}">${g.k.ikon} ${g.k.nama}</div>
         <ul class="daftar">
-          ${keranjang.map((i, idx) => `
+          ${g.isi.map(({ i, idx }) => `
             <li>
               <div class="info"><b>${esc(i.nama)}</b><small>${rp(i.harga)} × ${i.qty} = ${rp(i.harga * i.qty)}</small></div>
               <div class="qty"><button data-kurang="${idx}">−</button><span>${i.qty}</span><button data-tambah="${idx}">+</button></div>
             </li>`).join('')}
-        </ul>
+        </ul>`).join('')}
         <div class="total"><span>TOTAL</span><span class="angka">${rp(total)}</span></div>
         <label for="dibayar">Uang dari pembeli (untuk hitung kembalian)</label>
         <input id="dibayar" class="uang" inputmode="numeric" placeholder="contoh: 50.000">
         <div class="kembalian" id="kembalian"></div>
-        <div class="baris-tombol">
-          <button class="tombol" id="simpanLunas">✅ Simpan</button>
-          <button class="tombol oranye" id="simpanUtang">📒 Utang</button>
-        </div>
+        <button class="tombol" id="simpanLunas">✅ Simpan</button>
         <button class="tombol garis" id="batal" style="border-color:var(--merah);color:var(--merah)">Kosongkan</button>`}
     </div>`;
+
+  layar.querySelectorAll('[data-kat]').forEach(el => el.onclick = () => { kategoriAktif = el.dataset.kat; layarJual(); });
 
   const keBarang = $('#keBarang');
   if (keBarang) keBarang.onclick = () => gantiTab('pengaturan');
@@ -189,8 +204,6 @@ function layarJual() {
 
   const lunas = $('#simpanLunas');
   if (lunas) lunas.onclick = () => simpanPenjualan(null);
-  const utang = $('#simpanUtang');
-  if (utang) utang.onclick = () => pilihPelanggan(nama => simpanPenjualan(nama));
   const batal = $('#batal');
   if (batal) batal.onclick = () => { if (confirm('Kosongkan belanjaan ini?')) { keranjang = []; layarJual(); } };
 }
@@ -220,7 +233,7 @@ function simpanPenjualan(pelanggan) {
   if (!keranjang.length) return;
   const t = {
     id: idBaru(), waktu: Date.now(), jenis: 'jual',
-    item: keranjang.map(({ nama, harga, qty }) => ({ nama, harga, qty })),
+    item: keranjang.map(({ nama, harga, qty, kategori }) => ({ nama, harga, qty, kategori })),
     total: totalKeranjang(), pelanggan: pelanggan || null,
   };
   data.transaksi.push(t);
@@ -357,6 +370,68 @@ function detailUtang(nama) {
   });
 }
 
+// ================= KALKULATOR =================
+const kalk = { tampil: '0', nilai: null, op: null, baru: true };
+const SIMBOL = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+function hitung(a, op, b) {
+  if (op === '+') return a + b;
+  if (op === '-') return a - b;
+  if (op === '*') return a * b;
+  if (op === '/') return b === 0 ? NaN : a / b;
+  return b;
+}
+const fmtKalk = n => Number.isFinite(n) ? n.toLocaleString('id-ID', { maximumFractionDigits: 2 }) : 'Error';
+
+function tekanKalk(t) {
+  const sekarang = parseFloat(kalk.tampil) || 0;
+  if (/^\d+$/.test(t)) {
+    if (kalk.baru || kalk.tampil === '0') { kalk.tampil = t === '000' ? '0' : t; kalk.baru = false; }
+    else if (kalk.tampil.length < 12) kalk.tampil += t;
+  } else if (t === 'C') { Object.assign(kalk, { tampil: '0', nilai: null, op: null, baru: true }); }
+  else if (t === '⌫') { kalk.tampil = kalk.baru ? '0' : (kalk.tampil.slice(0, -1) || '0'); }
+  else if (t === '=') {
+    if (kalk.op) { kalk.tampil = String(hitung(kalk.nilai, kalk.op, sekarang)); kalk.nilai = null; kalk.op = null; kalk.baru = true; }
+  } else { // operator
+    if (kalk.op && !kalk.baru) kalk.nilai = hitung(kalk.nilai, kalk.op, sekarang);
+    else if (kalk.nilai === null || !kalk.op) kalk.nilai = sekarang;
+    kalk.op = t; kalk.baru = true;
+    kalk.tampil = String(kalk.nilai);
+  }
+}
+
+// Hasil akhir, termasuk hitungan yang belum ditekan "="
+const hasilKalk = () => kalk.op && !kalk.baru ? hitung(kalk.nilai, kalk.op, parseFloat(kalk.tampil) || 0) : parseFloat(kalk.tampil);
+
+function layarKalkulator() {
+  const n = parseFloat(kalk.tampil);
+  const hasil = hasilKalk();
+  const TOMBOL = ['C', '⌫', '/', '*', '7', '8', '9', '-', '4', '5', '6', '+', '1', '2', '3', '=', '0', '000'];
+  layar.innerHTML = `
+    <div class="kalk-layar">
+      <small>${kalk.op ? fmtKalk(kalk.nilai) + ' ' + SIMBOL[kalk.op] : '&nbsp;'}</small>
+      <div>${fmtKalk(n)}</div>
+    </div>
+    <div class="kalk">
+      ${TOMBOL.map(t => `<button data-k="${t}" class="${t === '=' ? 'sama' : /[+\-*/]/.test(t) ? 'op' : t === 'C' || t === '⌫' ? 'hapus-k' : ''}">${SIMBOL[t] || t}</button>`).join('')}
+    </div>
+    <button class="tombol" id="keJual">🛒 Masukkan ${Number.isFinite(hasil) && hasil > 0 ? rp(hasil) : ''} ke Jual</button>`;
+  layar.querySelectorAll('[data-k]').forEach(el => el.onclick = () => { tekanKalk(el.dataset.k); layarKalkulator(); });
+  $('#keJual').onclick = () => {
+    const nilai = Math.round(hasilKalk());
+    if (!(nilai > 0)) return toast('Hasil hitungan masih kosong');
+    bukaModal(`<h3>Masukkan ${rp(nilai)} ke kategori:</h3>
+      <div class="kategori" style="margin-top:10px">${KATEGORI.map(k => `<button data-pilih="${k.id}" style="--warna:${k.warna}"><span>${k.ikon}</span>${k.nama}</button>`).join('')}</div>`, m => {
+      m.querySelectorAll('[data-pilih]').forEach(b => b.onclick = () => {
+        kategoriAktif = b.dataset.pilih;
+        tambahKeKeranjang('Lain-lain', nilai);
+        Object.assign(kalk, { tampil: '0', nilai: null, op: null, baru: true });
+        gantiTab('jual'); toast(`${rp(nilai)} masuk ke belanjaan`);
+      });
+    });
+  };
+}
+
 // ================= REKAP =================
 let modeRekap = 'hari';
 let pilihHari = kunciHari(Date.now());
@@ -369,8 +444,15 @@ function layarRekap() {
   const keluar = list.filter(t => t.jenis === 'keluar');
   const totJual = jual.reduce((s, t) => s + t.total, 0);
   const totKeluar = keluar.reduce((s, t) => s + t.total, 0);
-  const totUtang = jual.filter(t => t.pelanggan).reduce((s, t) => s + t.total, 0);
   const bersih = totJual - totKeluar;
+
+  // Per kategori
+  const perKat = new Map();
+  jual.forEach(t => t.item.forEach(i => {
+    const id = i.kategori || 'lain'; const x = perKat.get(id) || { uang: 0, porsi: 0 };
+    x.uang += i.harga * i.qty; x.porsi += i.qty; perKat.set(id, x);
+  }));
+  const daftarKat = [...KATEGORI.map(k => k.id), 'lain'].filter(id => perKat.has(id)).map(id => ({ k: infoKategori(id), ...perKat.get(id) }));
 
   // Barang terlaris
   const laris = new Map();
@@ -406,9 +488,11 @@ function layarRekap() {
       <div class="kotak"><small>Penjualan</small><b style="color:var(--hijau)">${rp(totJual)}</b></div>
       <div class="kotak"><small>Pengeluaran</small><b style="color:var(--merah)">${rp(totKeluar)}</b></div>
       <div class="kotak besar ${bersih < 0 ? 'rugi' : ''}"><small>Penjualan − Pengeluaran</small><b>${rp(bersih)}</b></div>
-      <div class="kotak"><small>Jumlah pembeli</small><b>${jual.length}</b></div>
-      <div class="kotak"><small>Dijual secara utang</small><b style="color:var(--oranye)">${rp(totUtang)}</b></div>
+      <div class="kotak" style="grid-column:span 2"><small>Jumlah pembeli</small><b>${jual.length}</b></div>
     </div>
+
+    ${daftarKat.length ? `<div class="kartu"><h2>Per kategori</h2><ul class="daftar">${daftarKat.map(x => `
+      <li><div class="info"><b style="color:${x.k.warna}">${x.k.ikon} ${x.k.nama}</b><small>${x.porsi} porsi/barang</small></div><span class="nominal">${rp(x.uang)}</span></li>`).join('')}</ul></div>` : ''}
 
     ${top.length ? `<div class="kartu"><h2>Barang paling laku</h2><ul class="daftar">${top.map(x => `
       <li><div class="info"><b>${esc(x.nama)}</b><small>${rp(x.uang)}</small></div><span class="nominal">${x.qty}×</span></li>`).join('')}</ul></div>` : ''}
@@ -418,7 +502,7 @@ function layarRekap() {
       : '<p class="kosong">Belum ada catatan bulan ini.</p>'}</div>` : `
     <div class="kartu"><h2>Semua catatan</h2>${list.length ? `<ul class="daftar">${list.map(t => `
       <li><div class="info"><b>${t.jenis === 'jual' ? (t.pelanggan ? '📒 Utang ' + esc(t.pelanggan) : '🛒 Penjualan') : '📦 ' + esc(t.catatan)}</b>
-        <small>${jam(t.waktu)}${t.item.length ? ' — ' + esc(t.item.map(i => `${i.nama} ×${i.qty}`).join(', ')) : ''}</small></div>
+        <small>${jam(t.waktu)}${t.item.length ? ' — ' + esc(t.item.map(i => `${i.kategori ? infoKategori(i.kategori).ikon + ' ' : ''}${i.nama} ×${i.qty}`).join(', ')) : ''}</small></div>
         <span class="nominal ${t.jenis === 'jual' ? 'plus' : 'minus'}">${rp(t.total)}</span>
         <button class="hapus" data-hapus="${t.id}" aria-label="Hapus">🗑️</button></li>`).join('')}</ul>`
       : '<p class="kosong">Belum ada catatan di hari ini.</p>'}</div>`}
@@ -471,7 +555,13 @@ function layarPengaturan() {
       <button class="tombol garis" id="cPulih">📥 Pulihkan dari cadangan</button>
       <input type="file" id="cFile" accept=".json,application/json" hidden>
     </div>
+    <div class="kartu">
+      <h2>Lainnya</h2>
+      <button class="tombol garis" id="keUtang" style="margin-top:0">📒 Catatan utang pelanggan</button>
+    </div>
     <button class="tombol garis" id="kembali">← Kembali ke Jual</button>`;
+
+  $('#keUtang').onclick = () => gantiTab('utang');
 
   $('#bTambah').onclick = () => {
     const nama = $('#bNama').value.trim();
@@ -537,7 +627,12 @@ function layarPengaturan() {
 }
 
 // ---------- Mulai ----------
-tampilkan();
+// Pintasan dari ikon di layar HP: ?kategori=nasi atau ?tab=kalkulator
+(() => {
+  const p = new URLSearchParams(location.search);
+  if (KATEGORI.some(k => k.id === p.get('kategori'))) kategoriAktif = p.get('kategori');
+  if (p.get('tab') && JUDUL[p.get('tab')]) gantiTab(p.get('tab')); else tampilkan();
+})();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});

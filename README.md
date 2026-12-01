@@ -3,11 +3,15 @@
 Aplikasi pencatatan penjualan warung untuk HP Android. Bentuknya aplikasi web (PWA): cukup dibuka di Chrome lalu dipasang ke layar utama, dan tetap jalan tanpa internet.
 
 ## Fitur
-- **Jual** — ketuk barang untuk menambah ke belanjaan, hitung kembalian otomatis, simpan lunas atau sebagai utang.
+- **Jual** — pilih kategori (🍽️ Makan di Tempat, 🥡 Bungkus Tanpa Nasi, 🍱 Bungkus Pakai Nasi), ketuk barang, hitung kembalian otomatis. Satu pembeli boleh campur beberapa kategori.
 - **Belanja** — catat uang keluar (kulakan, listrik, gas, dll).
-- **Utang** — daftar pelanggan yang belum bayar, bayar sebagian atau lunas, beserta riwayatnya.
-- **Rekap** — total penjualan, pengeluaran, dan selisihnya per hari atau per bulan, plus barang paling laku.
-- **⚙️ Pengaturan** — daftar barang dan harga, serta cadangan data (kirim ke WhatsApp/Drive, simpan, pulihkan).
+- **Hitung** — kalkulator tombol besar; hasilnya bisa langsung dimasukkan ke belanjaan.
+- **Rekap** — total penjualan, pengeluaran, dan selisihnya per hari atau per bulan, rincian per kategori, plus barang paling laku.
+- **⚙️ Pengaturan** — daftar barang dan harga, cadangan data, dan catatan utang pelanggan.
+
+## Pintasan (pengganti widget)
+Setelah dipasang, **tekan lama ikon Warung** di layar HP untuk memunculkan pintasan: Makan di Tempat, Tanpa Nasi, Pakai Nasi, Kalkulator. Pintasan itu bisa diseret ke layar utama sehingga jadi ikon sendiri.
+Widget Android yang sesungguhnya hanya bisa dibuat dengan aplikasi Android asli, bukan aplikasi web.
 
 Semua data tersimpan **hanya di HP** (localStorage). Biasakan membuat cadangan seminggu sekali.
 

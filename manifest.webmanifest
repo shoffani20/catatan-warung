@@ -9,6 +9,12 @@
   "orientation": "portrait",
   "background_color": "#f6f6f3",
   "theme_color": "#1f7a4d",
+  "shortcuts": [
+    { "name": "Makan di Tempat", "short_name": "Makan di Tempat", "url": "./?kategori=tempat", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Bungkus Tanpa Nasi", "short_name": "Tanpa Nasi", "url": "./?kategori=tanpa", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Bungkus Pakai Nasi", "short_name": "Pakai Nasi", "url": "./?kategori=nasi", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Kalkulator", "short_name": "Kalkulator", "url": "./?tab=kalkulator", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
