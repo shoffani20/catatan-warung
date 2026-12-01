@@ -93,9 +93,9 @@ let keranjang = []; // {kunci, nama, harga, qty}
 let cari = '';
 
 const KATEGORI = [
-  { id: 'tempat', nama: 'Makan di Tempat', ikon: '🍽️', warna: '#1f7a4d' },
-  { id: 'tanpa', nama: 'Bungkus Tanpa Nasi', ikon: '🥡', warna: '#2463a8' },
-  { id: 'nasi', nama: 'Bungkus Pakai Nasi', ikon: '🍱', warna: '#b5591b' },
+  { id: 'tempat', nama: 'Makan di Tempat', ikon: '🍽️', warna: '#16a34a' },
+  { id: 'tanpa', nama: 'Bungkus Tanpa Nasi', ikon: '🥡', warna: '#2563eb' },
+  { id: 'nasi', nama: 'Bungkus Pakai Nasi', ikon: '🍱', warna: '#ea580c' },
 ];
 const infoKategori = id => KATEGORI.find(k => k.id === id) || { id: 'lain', nama: 'Lainnya', ikon: '📦', warna: '#6b6b6b' };
 let kategoriAktif = 'tempat';

@@ -8,7 +8,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f6f6f3",
-  "theme_color": "#1f7a4d",
+  "theme_color": "#16a34a",
   "shortcuts": [
     { "name": "Makan di Tempat", "short_name": "Makan di Tempat", "url": "./?kategori=tempat", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "Bungkus Tanpa Nasi", "short_name": "Tanpa Nasi", "url": "./?kategori=tanpa", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
