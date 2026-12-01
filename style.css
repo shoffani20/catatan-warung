@@ -49,7 +49,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb
   box-shadow: 0 2px 12px rgba(21, 128, 61, 0.25);
   border-radius: 0 0 var(--r) var(--r);
 }
-.topbar h1 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; }
+.topbar h1 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+.judul-wrap { min-width: 0; }
+.pemilik {
+  margin: 2px 0 0; font-size: 0.72rem; font-weight: 600; opacity: 0.9;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .ikon {
   background: rgba(255, 255, 255, 0.18); border: 0; font-size: 1.35rem;
   width: 44px; height: 44px; border-radius: 14px; cursor: pointer;
